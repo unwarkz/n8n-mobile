@@ -29,7 +29,7 @@ export default function WorkflowsScreen() {
     fetchWorkflows();
   }, []);
 
-  const processedWorkflows = useMemo(() => {
+  const processedWorkflows = useMemo<Record<string, any[]>>(() => {
     let filtered = workflows.filter(w => 
       w.name.toLowerCase().includes(search.toLowerCase())
     );
@@ -125,12 +125,12 @@ export default function WorkflowsScreen() {
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto space-y-6 pb-4">
-          {Object.entries(processedWorkflows).length === 0 || Object.values(processedWorkflows).every(arr => arr.length === 0) ? (
+          {Object.entries(processedWorkflows as Record<string, any[]>).length === 0 || Object.values(processedWorkflows as Record<string, any[]>).every((arr: any[]) => arr.length === 0) ? (
             <div className="text-center py-10 text-neutral-500">
               No workflows found.
             </div>
           ) : (
-            Object.entries(processedWorkflows).map(([groupName, groupWorkflows]) => (
+            (Object.entries(processedWorkflows as Record<string, any[]>) as [string, any[]][]).map(([groupName, groupWorkflows]) => (
               groupWorkflows.length > 0 && (
                 <div key={groupName} className="space-y-3">
                   {groupBy !== 'none' && (
@@ -141,7 +141,7 @@ export default function WorkflowsScreen() {
                   {groupWorkflows.map((workflow) => (
                     <Link 
                       key={workflow.id} 
-                      to={`/executions?workflowId=${workflow.id}`}
+                      to={`/workflows/${workflow.id}`}
                       className="block bg-white p-4 rounded-xl shadow-sm border border-neutral-200 active:bg-neutral-50 transition-colors"
                     >
                       <div className="flex items-start justify-between mb-2">

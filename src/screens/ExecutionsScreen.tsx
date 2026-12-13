@@ -47,7 +47,7 @@ export default function ExecutionsScreen() {
     return map;
   }, [workflows]);
 
-  const processedExecutions = useMemo(() => {
+  const processedExecutions = useMemo<Record<string, any[]>>(() => {
     let result = [...executions];
 
     if (workflowIdFilter) {
@@ -168,12 +168,12 @@ export default function ExecutionsScreen() {
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto space-y-6 pb-4">
-          {Object.entries(processedExecutions).length === 0 || Object.values(processedExecutions).every(arr => arr.length === 0) ? (
+          {Object.entries(processedExecutions as Record<string, any[]>).length === 0 || Object.values(processedExecutions as Record<string, any[]>).every((arr: any[]) => arr.length === 0) ? (
             <div className="text-center py-10 text-neutral-500">
               No recent executions.
             </div>
           ) : (
-            Object.entries(processedExecutions).map(([groupName, groupExecutions]) => (
+            (Object.entries(processedExecutions as Record<string, any[]>) as [string, any[]][]).map(([groupName, groupExecutions]) => (
               groupExecutions.length > 0 && (
                 <div key={groupName} className="space-y-3">
                   {groupBy !== 'none' && (

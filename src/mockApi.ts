@@ -172,6 +172,20 @@ export async function handleMockRequest(endpoint: string, options: RequestInit =
     return mockData.workflows[wfIndex];
   }
 
+  if (/^\/workflows\/[^/]+\/(activate|deactivate)$/.test(endpoint) && method === 'POST') {
+    const parts = endpoint.split('/');
+    const id = parts[2];
+    const activate = parts[3] === 'activate';
+    const wfIndex = mockData.workflows.findIndex(w => w.id === id);
+    if (wfIndex === -1) throw new Error('Workflow not found');
+    mockData.workflows[wfIndex] = {
+      ...mockData.workflows[wfIndex],
+      active: activate,
+      updatedAt: new Date().toISOString()
+    };
+    return mockData.workflows[wfIndex];
+  }
+
   if (endpoint === '/executions' && method === 'GET') {
     return { data: mockData.executions };
   }

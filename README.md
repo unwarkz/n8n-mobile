@@ -66,6 +66,20 @@ N8N_CORS_ALLOWED_ORIGINS=https://your-n8n-mobile-domain.com
 
 If you host this dashboard on **HTTPS**, your n8n instance **MUST ALSO** be hosted on **HTTPS**. Modern browsers block requests from HTTPS sites to HTTP sites (Mixed Content). If you encounter this, the app's built-in Logs screen will display a diagnostic warning.
 
+## Workflow Editing Constraints
+
+The workflow screen uses the n8n Public API. It can display the workflow canvas and
+edit the workflow name, active state, nodes, connections, and settings, but it is
+not a full n8n canvas editor:
+
+- Your n8n API key must allow workflow read and update operations.
+- n8n must allow the dashboard origin through `N8N_CORS_ALLOWED_ORIGINS`.
+- Browser connections require HTTPS on both the dashboard and n8n to avoid mixed-content blocking.
+- Node and connection changes are edited as raw JSON and must match n8n's workflow schema.
+- Credential values are not treated as form fields; use valid credential IDs in node parameters.
+- Activating or deactivating a workflow uses the n8n activate/deactivate API endpoints.
+- Unsupported or newer node fields may not be editable as friendly controls and may require n8n's full editor.
+
 ---
 
 ## 🛠 Local Development

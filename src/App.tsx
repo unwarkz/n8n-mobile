@@ -10,6 +10,7 @@ import Layout from './components/Layout';
 import InstancesScreen from './screens/InstancesScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import WorkflowsScreen from './screens/WorkflowsScreen';
+import WorkflowDetailScreen from './screens/WorkflowDetailScreen';
 import ExecutionsScreen from './screens/ExecutionsScreen';
 import CredentialsScreen from './screens/CredentialsScreen';
 import UsersScreen from './screens/UsersScreen';
@@ -38,6 +39,7 @@ export default function App() {
         >
           <Route index element={<DashboardScreen />} />
           <Route path="workflows" element={<WorkflowsScreen />} />
+          <Route path="workflows/:workflowId" element={<WorkflowDetailScreen />} />
           <Route path="executions" element={<ExecutionsScreen />} />
           <Route path="credentials" element={<CredentialsScreen />} />
           <Route path="users" element={<UsersScreen />} />
