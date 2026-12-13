@@ -28,8 +28,8 @@ function JsonEditor({
   rows?: number;
 }) {
   return (
-    <div>
-      <label className="block text-sm font-medium text-neutral-700 mb-1">{label}</label>
+    <label className="block">
+      <span className="block text-sm font-medium text-neutral-700 mb-1">{label}</span>
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -37,7 +37,7 @@ function JsonEditor({
         spellCheck={false}
         className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 font-mono text-xs bg-neutral-950 text-neutral-100"
       />
-    </div>
+    </label>
   );
 }
 
@@ -140,6 +140,30 @@ export default function WorkflowDetailScreen() {
       if (!parsedConnections || Array.isArray(parsedConnections) || typeof parsedConnections !== 'object') {
         throw new Error('Connections must be a JSON object.');
       }
+      for (const [source, sourceConnections] of Object.entries(parsedConnections)) {
+        if (!sourceConnections || Array.isArray(sourceConnections) || typeof sourceConnections !== 'object') {
+          throw new Error(`Connections for "${source}" must be an object of output arrays.`);
+        }
+        for (const [type, outputs] of Object.entries(sourceConnections)) {
+          if (!Array.isArray(outputs)) {
+            throw new Error(`Connections for "${source}" / "${type}" must be an array of outputs.`);
+          }
+          for (const [index, output] of outputs.entries()) {
+            if (output === null) continue;
+            if (!Array.isArray(output)) {
+              throw new Error(`Connections for "${source}" / "${type}" output ${index} must be an array or null.`);
+            }
+            for (const connection of output) {
+              if (!connection || Array.isArray(connection) || typeof connection !== 'object' ||
+                  typeof connection.node !== 'string' || !connection.node ||
+                  typeof connection.type !== 'string' || !connection.type ||
+                  !Number.isInteger(connection.index) || connection.index < 0) {
+                throw new Error(`Connections for "${source}" / "${type}" output ${index} must contain objects with a node, type, and non-negative integer index.`);
+              }
+            }
+          }
+        }
+      }
       if (!parsedSettings || Array.isArray(parsedSettings) || typeof parsedSettings !== 'object') {
         throw new Error('Settings must be a JSON object.');
       }
@@ -149,7 +173,6 @@ export default function WorkflowDetailScreen() {
         nodes: parsedNodes,
         connections: parsedConnections,
         settings: parsedSettings,
-        tags: workflow.tags || [],
       });
 
       if (Boolean(updated.active) !== active) {
@@ -214,14 +237,14 @@ export default function WorkflowDetailScreen() {
         )}
 
         <div className="bg-white p-4 rounded-xl border border-neutral-200 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Name</label>
+          <label className="block">
+            <span className="block text-sm font-medium text-neutral-700 mb-1">Name</span>
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
               className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
-          </div>
+          </label>
           <label className="flex items-center justify-between">
             <span className="text-sm font-medium text-neutral-700">Workflow active</span>
             <input
