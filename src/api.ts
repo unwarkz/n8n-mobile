@@ -105,6 +105,12 @@ export const api = {
     method: 'PUT',
     body: JSON.stringify(data)
   }),
+  activateWorkflow: (id: string) => fetchN8n(`/workflows/${id}/activate`, {
+    method: 'POST'
+  }),
+  deactivateWorkflow: (id: string) => fetchN8n(`/workflows/${id}/deactivate`, {
+    method: 'POST'
+  }),
   getExecutions: () => fetchN8n('/executions'),
   getCredentials: () => fetchN8n('/credentials'),
   updateCredential: (id: string, data: any) => fetchN8n(`/credentials/${id}`, {
